@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NeoRealms Studios · Grabador CNC</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="hex-field"></div>
+
+<header>
+  <img src="logo-neorealms.png" alt="NeoRealms Studios">
+  <div class="title-block">
+    <h1>NeoRealms <span>Studios</span> · Grabador CNC</h1>
+    <p>Generador de G-code para marcación / grabado en centro de mecanizado</p>
+  </div>
+</header>
+
+<main>
+  <!-- ============ COLUMNA IZQUIERDA: FORMULARIO ============ -->
+  <div class="form-column">
+
+    <div class="panel">
+      <h2><span class="hexdot"></span>Herramienta &amp; Husillo</h2>
+
+      <div class="field">
+        <label for="unitSelect">Sistema de unidades</label>
+        <select id="unitSelect">
+          <option value="mm" selected>Milímetros (mm)</option>
+          <option value="in">Pulgadas (in)</option>
+        </select>
+        <div class="hint">Al cambiar de unidad, los valores de longitud y avance se convierten automáticamente.</div>
+      </div>
+
+      <div class="field">
+        <label for="workOffset">Cero pieza (sistema de coordenadas de trabajo)</label>
+        <select id="workOffset">
+          <option value="G54" selected>G54 · Cero pieza 1</option>
+          <option value="G55">G55 · Cero pieza 2</option>
+          <option value="G56">G56 · Cero pieza 3</option>
+          <option value="G57">G57 · Cero pieza 4</option>
+          <option value="G58">G58 · Cero pieza 5</option>
+          <option value="G59">G59 · Cero pieza 6</option>
+        </select>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="toolNumber">Número de herramienta (T)</label>
+          <input type="number" id="toolNumber" value="1" min="1" step="1">
+        </div>
+        <div class="field">
+          <label for="rpm">RPM (S)</label>
+          <input type="number" id="rpm" value="12000" min="0" step="100">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="feed">Avance de grabado F (<span class="unit-tag-feed">mm</span>/min)</label>
+          <input type="number" id="feed" value="600" min="1" step="10">
+        </div>
+        <div class="field">
+          <label for="plungeFeed">Avance de penetración Fz (<span class="unit-tag-feed">mm</span>/min)</label>
+          <input type="number" id="plungeFeed" value="200" min="1" step="10">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="retractZ">Altura de retracción (<span class="unit-tag-len">mm</span>)</label>
+          <input type="number" id="retractZ" value="5" step="0.5">
+        </div>
+        <div class="field">
+          <label for="depth">Profundidad de grabado (<span class="unit-tag-len">mm</span>)</label>
+          <input type="number" id="depth" value="0.3" step="0.05" min="0">
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2><span class="hexdot"></span>Texto a grabar</h2>
+      <div class="field">
+        <label for="textInput">Texto</label>
+        <input type="text" id="textInput" value="NeoRealms Studios" maxlength="80">
+        <div class="hint">Admite mayúsculas, minúsculas, números, Ñ/ñ y signos ( . , - : ! ? ( ) & @ # + = / \ _ " ; * % $ ).</div>
+      </div>
+      <div class="field">
+        <label for="textSize">Tamaño del texto — altura de mayúscula (<span class="unit-tag-len">mm</span>)</label>
+        <input type="number" id="textSize" value="10" min="1" step="0.5">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="startX">Punto de inicio X (<span class="unit-tag-len">mm</span>)</label>
+          <input type="number" id="startX" value="0" step="0.5">
+        </div>
+        <div class="field">
+          <label for="startY">Punto de inicio Y (<span class="unit-tag-len">mm</span>)</label>
+          <input type="number" id="startY" value="0" step="0.5">
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2><span class="hexdot"></span>Orientación de marcación</h2>
+      <div class="orient-grid" id="orientGrid">
+        <label class="orient-opt active" data-mode="horizontal">
+          <input type="radio" name="orientation" value="horizontal" checked> Horizontal
+        </label>
+        <label class="orient-opt" data-mode="vertical">
+          <input type="radio" name="orientation" value="vertical"> Vertical
+        </label>
+        <label class="orient-opt" data-mode="inclinado">
+          <input type="radio" name="orientation" value="inclinado"> Inclinado
+        </label>
+        <label class="orient-opt" data-mode="radial">
+          <input type="radio" name="orientation" value="radial"> Radial
+        </label>
+      </div>
+
+      <div class="sub-field" id="fieldInclinado">
+        <label for="angleInput">Ángulo de inclinación (grados)</label>
+        <input type="number" id="angleInput" value="30" step="1">
+      </div>
+
+      <div class="sub-field" id="fieldRadial">
+        <label for="radiusInput">Radio de la marcación (<span class="unit-tag-len">mm</span>)</label>
+        <input type="number" id="radiusInput" value="40" min="5" step="1">
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2><span class="hexdot"></span>Generar archivo</h2>
+      <button class="generate" id="generateBtn">Generar código .NC</button>
+      <div class="status" id="statusBox"></div>
+    </div>
+  </div>
+
+  <!-- ============ COLUMNA DERECHA: VISTA PREVIA ============ -->
+  <div class="preview-wrap">
+    <div class="preview-canvas-box">
+      <h2><span class="hexdot" style="display:inline-block;width:9px;height:9px;background:var(--cyan);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);box-shadow:0 0 8px var(--cyan);margin-right:6px;"></span>Vista previa del grabado</h2>
+      <canvas id="previewCanvas" width="900" height="680"></canvas>
+      <div class="preview-meta">
+        <div><b>Trazos</b><span id="metaStrokes">—</span></div>
+        <div><b>Ancho aprox.</b><span id="metaWidth">—</span></div>
+        <div><b>Caracteres soportados</b><span id="metaSupported">—</span></div>
+        <div><b>Orientación</b><span id="metaOrient">Horizontal</span></div>
+      </div>
+    </div>
+
+    <div class="panel gcode-box">
+      <h2><span class="hexdot"></span>G-code generado</h2>
+      <textarea id="gcodeOutput" readonly placeholder="El código G aparecerá aquí después de generar..."></textarea>
+    </div>
+  </div>
+</main>
+
+<footer>NeoRealms Studios &middot; Herramienta interna de manufactura &middot; Grabador CNC v2.0</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

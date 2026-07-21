@@ -91,7 +91,7 @@ const FONT_LOWER = {
   'f': [ [[1.8,0],[1.8,8.2],[2.6,10],[4,10]], [[0.3,6],[3.6,6]] ],
   'g': [ arcPts(2.6,3.3,2.5,3.3,0,360,14), [[5.1,3.3],[5.1,-1.5],[4,-3],[2.3,-3],[1,-2.2]] ],
   'h': [ [[0,0],[0,10]], [[0,5.7],[1.3,6.6],[2.3,5.8],[2.3,0]] ],
-  'i': [ [[1,0],[1,6.4]], [[1,8.3],[1,9]] ],
+  'i': [ [[2.5,0],[2.5,6.4]], [[2.5,8.3],[2.5,9]] ],
   'j': [ [[3.3,6.4],[3.3,-1.5],[2.3,-3],[1,-2.7]], [[3.3,8.3],[3.3,9]] ],
   'k': [ [[0,0],[0,10]], [[0,3.7],[4.8,6.5]], [[1,4],[4.8,0]] ],
   'l': [ [[1.5,0],[1.5,10]] ],
@@ -274,6 +274,13 @@ function readFloat(id, fallback){
   return isNaN(v) ? fallback : v;
 }
 
+// Da formato a los valores de avance F: si es un número entero, se
+// escribe con un punto al final (p. ej. 100 -> "100."), como exige
+// la convención de algunos controles CNC.
+function fmtFeed(v){
+  return Number.isInteger(v) ? (v+'.') : String(v);
+}
+
 function redrawPreview(){
   const text = document.getElementById('textInput').value || '';
   const size = readFloat('textSize', 10);
@@ -387,7 +394,7 @@ function buildGcode(){
   }
 
   lines.push('G43 H'+tool+' Z'+retractZ.toFixed(4)+' (compensacion de longitud de herramienta)');
-  lines.push('S'+rpm+' M3 (encendido de husillo) F'+feed+' (avance de grabado)');
+  lines.push('S'+rpm+' M3 (encendido de husillo) F'+fmtFeed(feed)+' (avance de grabado)');
 
   if(strokes.length === 0){
     lines.push('(Sin trazos: revise el texto ingresado)');
@@ -401,11 +408,11 @@ function buildGcode(){
     lines.push('G0 Z'+retractZ.toFixed(4)+' (retraccion antes de G0)');
     lines.push('G0 X'+x0.toFixed(4)+' Y'+y0.toFixed(4));
     // --- Despues del G0, retomar profundidad ---
-    lines.push('G1 Z'+targetZ.toFixed(4)+' F'+plungeFeed+' (retoma de profundidad)');
+    lines.push('G1 Z'+targetZ.toFixed(4)+' F'+fmtFeed(plungeFeed)+' (retoma de profundidad)');
 
     for(let i=1;i<poly.length;i++){
       const [x,y] = poly[i];
-      lines.push('G1 X'+x.toFixed(4)+' Y'+y.toFixed(4)+' F'+feed);
+      lines.push('G1 X'+x.toFixed(4)+' Y'+y.toFixed(4)+' F'+fmtFeed(feed));
     }
   });
 
